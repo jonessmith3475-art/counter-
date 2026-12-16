@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hunter Stream Counters</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 100%; height: 100%; background: transparent; }
+  body { font-family: Arial, Helvetica, sans-serif; color: #f4f4f4; }
+  .board {
+    display: grid; grid-template-columns: repeat(4, minmax(145px, 1fr));
+    gap: 12px; width: 100%; padding: 12px;
+  }
+  .counter {
+    background: rgba(15, 18, 17, .88);
+    border: 1px solid rgba(255,255,255,.22);
+    border-radius: 12px; padding: 13px 12px 11px;
+    text-align: center; box-shadow: 0 4px 14px rgba(0,0,0,.28);
+  }
+  .name { font-size: 16px; font-weight: 700; letter-spacing: .7px; text-transform: uppercase; }
+  .value { font-size: 38px; font-weight: 800; line-height: 1.25; margin: 3px 0 8px; font-variant-numeric: tabular-nums; }
+  .controls { display: flex; justify-content: center; gap: 8px; }
+  button {
+    width: 42px; height: 32px; border: 1px solid rgba(255,255,255,.3);
+    border-radius: 7px; background: #343b36; color: white;
+    font-size: 20px; font-weight: 700; cursor: pointer;
+  }
+  button:hover { background: #536052; }
+  .hint { text-align: center; font-size: 11px; color: rgba(255,255,255,.65); margin-top: 3px; }
+  @media (max-width: 700px) {
+    .board { grid-template-columns: repeat(2, minmax(130px, 1fr)); }
+    .value { font-size: 32px; }
+  }
+</style>
+</head>
+<body>
+<div class="board" id="board"></div>
+<script>
+const counters = [
+  { id: "kills", label: "Harvested Kills", start: 731 },
+  { id: "diamonds", label: "Diamonds", start: 11 },
+  { id: "greatones", label: "Great Ones", start: 42 },
+  { id: "superrares", label: "Super Rares", start: 8 }
+];
+const storageKey = "hunter-stream-counters-v1";
+let values = {};
+try {
+  const saved = JSON.parse(localStorage.getItem(storageKey) || "{}");
+  counters.forEach(c => values[c.id] = Number.isFinite(saved[c.id]) ? saved[c.id] : c.start);
+} catch {
+  counters.forEach(c => values[c.id] = c.start);
+}
+function save() {
+  try { localStorage.setItem(storageKey, JSON.stringify(values)); } catch {}
+}
+function render() {
+  document.getElementById("board").innerHTML = counters.map(c => `
+    <section class="counter">
+      <div class="name">${c.label}</div>
+      <div class="value" id="value-${c.id}">${values[c.id].toLocaleString()}</div>
+      <div class="controls">
+        <button type="button" aria-label="Decrease ${c.label}" onclick="change('${c.id}', -1)">−</button>
+        <button type="button" aria-label="Increase ${c.label}" onclick="change('${c.id}', 1)">+</button>
+      </div>
+    </section>`).join("");
+}
+function change(id, amount) {
+  values[id] = Math.max(0, (values[id] || 0) + amount);
+  document.getElementById("value-" + id).textContent = values[id].toLocaleString();
+  save();
+}
+render();
+</script>
+</body>
+</html>
